@@ -1,4 +1,5 @@
 # AI Voice Receptionist — Call Analytics Dashboard
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Dashboard-2ea44f?style=for-the-badge&logo=vercel&logoColor=white)](https://ai-voice-receptionist-beta-two.vercel.app/)
 
 A portfolio adaptation of a hospitality voice receptionist dashboard, built with React. It presents synthetic call logs and illustrates how a front-of-house team can monitor AI-assisted conversations.
 
