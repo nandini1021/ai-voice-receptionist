@@ -1,0 +1,185 @@
+{
+  "name": "Hospitality call logger — reconstructed demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5b3bdc62-606c-4af8-8da6-ae75398b8c28",
+      "name": "Run demo manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Synthetic events only; no personal or client data.\nreturn [\n  {\n    \"body\": {\n      \"message\": {\n        \"type\": \"assistant.started\",\n        \"call\": {\n          \"id\": \"DEMO-START\"\n        }\n      }\n    }\n  },\n  {\n    \"body\": {\n      \"message\": {\n        \"type\": \"end-of-call-report\",\n        \"call\": {\n          \"id\": \"DEMO-001\",\n          \"customer\": {\n            \"number\": \"Guest 001\"\n          }\n        },\n        \"startedAt\": \"2026-12-20T07:00:00Z\",\n        \"endedAt\": \"2026-12-20T07:01:12Z\",\n        \"durationSeconds\": 72.4,\n        \"analysis\": {\n          \"summary\": \"Opening hours inquiry\"\n        },\n        \"artifact\": {\n          \"transcript\": \"Guest: When are you open? Assistant: I can help with general opening hours.\"\n        }\n      }\n    }\n  },\n  {\n    \"body\": {\n      \"message\": {\n        \"type\": \"end-of-call-report\",\n        \"call\": {\n          \"id\": \"DEMO-002\",\n          \"customer\": {\n            \"number\": \"Guest 002\"\n          }\n        },\n        \"startedAt\": \"2026-12-20T08:00:00Z\",\n        \"endedAt\": \"2026-12-20T08:02:20Z\",\n        \"durationSeconds\": 140.2,\n        \"analysis\": {\n          \"summary\": \"Guest needs staff follow-up\"\n        },\n        \"artifact\": {\n          \"transcript\": \"Guest: Can I arrange a private event? Assistant: A team member will follow up.\"\n        }\n      }\n    }\n  },\n  {\n    \"body\": {\n      \"message\": {\n        \"type\": \"end-of-call-report\",\n        \"call\": {\n          \"id\": \"DEMO-003\",\n          \"customer\": {\n            \"number\": \"Guest 003\"\n          }\n        },\n        \"startedAt\": \"2026-12-20T09:00:00Z\",\n        \"endedAt\": \"2026-12-20T09:00:17Z\",\n        \"analysis\": {\n          \"summary\": \"Short test call\"\n        },\n        \"artifact\": {\n          \"transcript\": \"Guest: Hello. Assistant: How may I help?\"\n        }\n      }\n    }\n  }\n].map(json => ({json}));"
+      },
+      "id": "f90f5ba5-fc4f-462f-a9a4-507461366566",
+      "name": "Synthetic Vapi events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only completed-call reports should be logged.\nfunction normalize(item) {\n  const m = item.json.body?.message;\n  if (!m || m.type !== 'end-of-call-report') return null;\n  const start = m.startedAt ?? m.call?.startedAt;\n  const end = m.endedAt ?? m.call?.endedAt;\n  const startMs = Date.parse(start ?? '');\n  const endMs = Date.parse(end ?? '');\n  const timestamp = Number.isFinite(startMs) ? new Date(startMs) : (Number.isFinite(endMs) ? new Date(endMs) : null);\n  const raw = m.durationSeconds;\n  const direct = raw !== null && raw !== undefined && raw !== '' ? Number(raw) : NaN;\n  const calculated = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs ? (endMs - startMs) / 1000 : null;\n  const duration = Number.isFinite(direct) && direct >= 0 ? Math.round(direct) : calculated === null ? null : Math.round(calculated);\n  const transcript = String(m.artifact?.transcript ?? m.transcript ?? '');\n  const summary = String(m.analysis?.summary ?? m.summary ?? '');\n  const escalation = /\\bteam\\b/i.test(transcript);\n  return {json:{\n    callId: String(m.call?.id ?? ''),\n    Date: timestamp ? timestamp.toISOString().slice(0,10) : '',\n    Time: timestamp ? timestamp.toISOString().slice(11,19) : '',\n    'Caller Number': String(m.call?.customer?.number ?? m.customer?.number ?? ''),\n    Duration: duration,\n    Summary: summary,\n    Transcript: transcript,\n    'Recording URL': '', // Recordings intentionally excluded from portfolio demo.\n    needsEscalation: escalation,\n    demo: true\n  }};\n}\nreturn $input.all().map(normalize).filter(Boolean);"
+      },
+      "id": "45513469-a22d-4e59-91ef-78250af09e24",
+      "name": "Filter completed calls and normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2ac317fb-949c-4e67-a83a-bb496d53e30c",
+              "leftValue": "={{ $json.needsEscalation }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d90af3ef-5ee6-47c5-8f26-6b364d50d100",
+      "name": "Team follow-up needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// No external message is sent. This produces a simulated alert object.\nreturn $input.all().map(({json}) => ({json:{...json, alert:{simulated:true, recipient:'staff@example.invalid', subject:'Follow-up needed — demo call', message:'A fictional caller requires team follow-up.', callId:json.callId}}}));"
+      },
+      "id": "09d838ef-d767-4b39-85d5-7884f53bb212",
+      "name": "Simulate Gmail alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// This is the exact spreadsheet row shape. No external data is written.\nreturn $input.all().map(({json}) => ({json:{\n  'Date':json.Date, 'Time':json.Time, 'Caller Number':json['Caller Number'],\n  'Duration':json.Duration, 'Summary':json.Summary, 'Transcript':json.Transcript,\n  'Recording URL':'', simulated:true, callId:json.callId,\n  escalation:json.alert ?? null\n}}));"
+      },
+      "id": "140ba184-830b-4fd7-8b8e-b2a92aa1a23f",
+      "name": "Simulate Sheets append - escalated",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// This is the exact spreadsheet row shape. No external data is written.\nreturn $input.all().map(({json}) => ({json:{\n  'Date':json.Date, 'Time':json.Time, 'Caller Number':json['Caller Number'],\n  'Duration':json.Duration, 'Summary':json.Summary, 'Transcript':json.Transcript,\n  'Recording URL':'', simulated:true, callId:json.callId,\n  escalation:json.alert ?? null\n}}));"
+      },
+      "id": "5d2bf45e-73ce-48cd-9080-1eb3ac624399",
+      "name": "Simulate Sheets append - standard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Run demo manually": {
+      "main": [
+        [
+          {
+            "node": "Synthetic Vapi events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic Vapi events": {
+      "main": [
+        [
+          {
+            "node": "Filter completed calls and normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter completed calls and normalize": {
+      "main": [
+        [
+          {
+            "node": "Team follow-up needed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Team follow-up needed?": {
+      "main": [
+        [
+          {
+            "node": "Simulate Gmail alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Simulate Sheets append - standard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate Gmail alert": {
+      "main": [
+        [
+          {
+            "node": "Simulate Sheets append - escalated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
