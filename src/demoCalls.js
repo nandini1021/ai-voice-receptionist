@@ -2,8 +2,8 @@
 export function getDemoCalls(now = new Date()) {
   const date = (offset) => {
     const day = new Date(now);
-    day.setDate(day.getDate() - offset);
-    return day.toLocaleDateString("en-CA");
+    day.setUTCDate(day.getUTCDate() - offset);
+    return day.toISOString().slice(0, 10);
   };
   const calls = [
     [0, "18:42", "Guest 001", "2:14", "Reservation request for four guests", "Guest: Could I request a table for four this Friday?\nAssistant: Certainly. I can record your requested time and party size for the team to confirm."],

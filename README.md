@@ -1,119 +1,49 @@
+# AI Voice Receptionist — Interactive Portfolio Showcase
 
-# AI Voice Receptionist & Call Analytics Dashboard
+[Live Demo](https://ai-voice-receptionist-beta-two.vercel.app/) · [Workflow JSON](workflows/vapi-call-logger-demo.json) · [Workflow Guide](docs/workflow-guide.md)
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Dashboard-2ea44f?style=for-the-badge&logo=vercel)](https://ai-voice-receptionist-beta-two.vercel.app/)
+An anonymized portfolio adaptation of a hospitality AI receptionist, originally developed through Clannco.
 
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react)
-![n8n](https://img.shields.io/badge/n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+## Explore the demo
+- **Dashboard:** call KPIs, a seven-day activity chart, call outcome breakdown, searchable and filterable records, and expandable transcripts.
+- **Automation:** inspect the reconstructed workflow nodes, simulate completed-call events, inspect normalized sheet rows and simulated mail alerts, and download the importable n8n demo.
+- **Voice agent:** original model, transcriber and voice provider settings (as observed in the Vapi dashboard), an anonymized prompt, and fictional scripted sample conversations.
+- **End-to-end demonstration:** choose a sample conversation, process it through the automation simulation, and see the added record reflected in the dashboard.
 
-## Overview
+All data and external operations in the hosted demonstration are simulated. No calls are placed, emails sent, or real spreadsheets accessed. Simulated records are kept only for the current browser session; reloading resets them.
 
-An AI-powered hospitality receptionist project designed to streamline guest inquiries, automate call logging, and provide staff with actionable call analytics.
-
-Originally developed for a hospitality client through Clannco.
-
-This repository contains an anonymized React dashboard and a reconstructed n8n workflow using synthetic data.
-
-## Features
-
-### AI Receptionist — Original Implementation
-
-- Conversational AI using Vapi
-- Natural voice interactions
-- Restaurant and guest inquiries
-- Verbal reservation requests
-- Escalation to staff when assistance is required
-
-### Automation Workflow — Portfolio Demonstration
-
-- Processing end-of-call events
-- Filtering incomplete call events
-- Extracting call summaries and transcripts
-- Calculating call duration
-- Conditional staff escalation
-- Simulated Gmail alerts and Google Sheets logging
-
-### Analytics Dashboard
-
-- Total and daily call metrics
-- Average call duration
-- Missed-call monitoring
-- Searchable call history
-- Expandable call transcripts
-- Responsive user interface
-
-## System Architecture
-
-The following diagram illustrates the original integration design. External integrations are simulated in the portfolio workflow.
+## Original integration and reconstructed demo
 
 ```mermaid
 flowchart TD
-    A[Guest Call] --> B[Vapi AI Receptionist]
-    B --> C[End-of-Call Webhook]
-    C --> D[n8n Workflow]
-    D --> E[Filter and Normalize Call Data]
-    E --> F{Staff Follow-up Required?}
-    F -->|Yes| G[Gmail Alert]
-    F -->|No| H[Google Sheets]
-    G --> H
-    H --> I[Call Analytics Dashboard]
+ A[Vapi completed call] --> B[n8n event processing]
+ B --> C{Team follow-up?}
+ C -->|Yes| D[Gmail alert]
+ C -->|No| E[Google Sheets log]
+ D --> E
+ E --> F[Dashboard]
 ```
 
-## Tech Stack
+The original project used Vapi, n8n, Gmail and Google Sheets. The n8n workflow in this repository was reconstructed from the original project conversation; it uses a manual trigger, fictional events and simulated output nodes. It is not a recovered production export. The hosted React visualization reproduces the same normalization and routing behavior without connecting to n8n or Vapi. Reservation confirmation, live audio and real recordings are not included.
 
-| Technology | Purpose |
+| Component | Technology |
 |---|---|
-| Vapi | Original conversational AI platform |
-| n8n | Workflow automation |
-| ElevenLabs | Original voice synthesis |
-| Soniox | Original speech recognition |
-| Gmail | Staff escalation |
-| Google Sheets | Original call data storage |
-| React | Dashboard frontend |
-| Vite | Development and build tooling |
-| Vercel | Dashboard deployment |
+| Frontend | React, Vite, JavaScript, Lucide |
+| Original voice assistant | Vapi, Soniox, ElevenLabs |
+| Original workflow | n8n, Gmail, Google Sheets |
+| Portfolio demo hosting | Vercel |
 
-## Automation Workflow
+## Run locally
 
-The reconstructed workflow is available as an importable n8n JSON file.
-
-- [Workflow JSON](workflows/vapi-call-logger-demo.json)
-- [Workflow setup guide](docs/workflow-guide.md)
-- [Integration architecture](docs/integration.md)
-
-The workflow uses fictional call events and simulates external service operations without requiring API credentials.
-
-The JavaScript logic has been tested locally. Full n8n runtime validation is pending.
-
-## Installation
+Node.js 22+ and npm:
 
 ```bash
 npm install
 npm run dev
-```
-
-Open the localhost URL displayed in your terminal.
-
-## Testing and Build
-
-```bash
 npm test
 npm run build
 ```
 
-## Privacy and Demonstration Scope
+The browser simulation is tested against the reconstructed workflow's normalization code. The n8n runtime import has not been verified. See [workflow documentation](docs/workflow-guide.md) for the demo and proposed live integration steps.
 
-This repository contains synthetic data only. All client identifiers, customer information, private endpoints, credentials and real recordings have been excluded.
-
-The live dashboard is a standalone frontend demonstration. It does not connect to a production voice assistant or client spreadsheet.
-
-Structured reservation automation and authenticated recording playback are outside the current demo scope.
-
-## Author
-
-**Nandini Agnihotri**
-
-Co-founder at Clannco | AI Automation & Software Development
-
-[LinkedIn](https://www.linkedin.com/in/nandini-agnihotri-0a5b981b6/) | [Clannco](https://clannco.com/)
+Built by Nandini Agnihotri · [LinkedIn](https://www.linkedin.com/in/nandini-agnihotri-0a5b981b6/) · [Clannco](https://clannco.com/)
