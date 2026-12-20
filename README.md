@@ -1,69 +1,119 @@
-# AI Voice Receptionist — Call Analytics Dashboard
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Dashboard-2ea44f?style=for-the-badge&logo=vercel&logoColor=white)](https://ai-voice-receptionist-beta-two.vercel.app/)
 
-A portfolio adaptation of a hospitality voice receptionist dashboard, built with React. It presents synthetic call logs and illustrates how a front-of-house team can monitor AI-assisted conversations.
+# AI Voice Receptionist & Call Analytics Dashboard
 
-## Demonstration
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Dashboard-2ea44f?style=for-the-badge&logo=vercel)](https://ai-voice-receptionist-beta-two.vercel.app/)
 
-- Total calls and calls today
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react)
+![n8n](https://img.shields.io/badge/n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+
+## Overview
+
+An AI-powered hospitality receptionist project designed to streamline guest inquiries, automate call logging, and provide staff with actionable call analytics.
+
+Originally developed for a hospitality client through Clannco.
+
+This repository contains an anonymized React dashboard and a reconstructed n8n workflow using synthetic data.
+
+## Features
+
+### AI Receptionist — Original Implementation
+
+- Conversational AI using Vapi
+- Natural voice interactions
+- Restaurant and guest inquiries
+- Verbal reservation requests
+- Escalation to staff when assistance is required
+
+### Automation Workflow — Portfolio Demonstration
+
+- Processing end-of-call events
+- Filtering incomplete call events
+- Extracting call summaries and transcripts
+- Calculating call duration
+- Conditional staff escalation
+- Simulated Gmail alerts and Google Sheets logging
+
+### Analytics Dashboard
+
+- Total and daily call metrics
 - Average call duration
-- Missed or short calls (heuristic: under five seconds or matching summary text)
-- Search by caller label, summary, or transcript
-- Expandable transcripts
-- Responsive layout and manual refresh
+- Missed-call monitoring
+- Searchable call history
+- Expandable call transcripts
+- Responsive user interface
 
-All call entries are fictional. Recordings, private identifiers, and live customer-data connections have been removed. Refresh reloads local demo fixtures rather than fetching live calls.
+## System Architecture
 
-## Technologies
+The following diagram illustrates the original integration design. External integrations are simulated in the portfolio workflow.
 
-| Component | Technology |
+```mermaid
+flowchart TD
+    A[Guest Call] --> B[Vapi AI Receptionist]
+    B --> C[End-of-Call Webhook]
+    C --> D[n8n Workflow]
+    D --> E[Filter and Normalize Call Data]
+    E --> F{Staff Follow-up Required?}
+    F -->|Yes| G[Gmail Alert]
+    F -->|No| H[Google Sheets]
+    G --> H
+    H --> I[Call Analytics Dashboard]
+```
+
+## Tech Stack
+
+| Technology | Purpose |
 |---|---|
-| Dashboard | React, JavaScript (JSX), Vite, Lucide |
-| Original voice receptionist | Vapi |
-| Original automation tools | n8n |
-| Original dashboard data source | Google Sheets |
+| Vapi | Original conversational AI platform |
+| n8n | Workflow automation |
+| ElevenLabs | Original voice synthesis |
+| Soniox | Original speech recognition |
+| Gmail | Staff escalation |
+| Google Sheets | Original call data storage |
+| React | Dashboard frontend |
+| Vite | Development and build tooling |
+| Vercel | Dashboard deployment |
 
-The repository contains the dashboard demonstration, not a working telephony backend. Vapi and n8n configurations have not yet been recovered or included.
+## Automation Workflow
 
-## Run locally
+The reconstructed workflow is available as an importable n8n JSON file.
 
-Prerequisites: Node.js 22 or later, npm.
+- [Workflow JSON](workflows/vapi-call-logger-demo.json)
+- [Workflow setup guide](docs/workflow-guide.md)
+- [Integration architecture](docs/integration.md)
+
+The workflow uses fictional call events and simulates external service operations without requiring API credentials.
+
+The JavaScript logic has been tested locally. Full n8n runtime validation is pending.
+
+## Installation
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL displayed in your terminal.
+Open the localhost URL displayed in your terminal.
+
+## Testing and Build
 
 ```bash
 npm test
 npm run build
-npm run preview
 ```
 
-## Architecture
+## Privacy and Demonstration Scope
 
-The demonstration is implemented as:
+This repository contains synthetic data only. All client identifiers, customer information, private endpoints, credentials and real recordings have been excluded.
 
-```mermaid
-flowchart LR
-  A[Local synthetic call records] --> B[React dashboard]
-  B --> C[KPIs and searchable call logs]
-  B --> D[Expandable fictional transcripts]
-```
+The live dashboard is a standalone frontend demonstration. It does not connect to a production voice assistant or client spreadsheet.
 
-A possible integration architecture is described in [docs/integration.md](docs/integration.md). It is conceptual, not a verified export of the original workflow.
+Structured reservation automation and authenticated recording playback are outside the current demo scope.
 
-## Project files
+## Author
 
-- `src/Dashboard.jsx`: dashboard UI, filtering and KPI calculations
-- `src/demoCalls.js`: synthetic call fixtures
-- `src/main.jsx`: application entry point
-- `test/demoCalls.test.js`: fixture tests
+**Nandini Agnihotri**
 
-## Privacy and scope
+Co-founder at Clannco | AI Automation & Software Development
 
-This version has no live client data, real phone numbers, recording URLs, sheet identifiers, API credentials, or webhooks. Do not insert such information into a public frontend. A production deployment should use authenticated server-side access and appropriate handling of recordings and transcripts.
-
-Built as a portfolio demonstration by Nandini Agnihotri. Publish only with permission to share the underlying adapted code.
+[LinkedIn](https://www.linkedin.com/in/nandini-agnihotri-0a5b981b6/) | [Clannco](https://clannco.com/)
